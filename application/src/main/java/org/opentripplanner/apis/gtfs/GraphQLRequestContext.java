@@ -1,6 +1,7 @@
 package org.opentripplanner.apis.gtfs;
 
 import graphql.schema.GraphQLSchema;
+import org.opentripplanner.ext.transitcorridorfrequency.service.CorridorFrequencyService;
 import org.opentripplanner.routing.api.RoutingService;
 import org.opentripplanner.routing.api.request.RouteRequest;
 import org.opentripplanner.routing.fares.FareService;
@@ -22,7 +23,8 @@ public record GraphQLRequestContext(
   RealtimeVehicleService realTimeVehicleService,
   GraphQLSchema schema,
   GraphFinder graphFinder,
-  RouteRequest defaultRouteRequest
+  RouteRequest defaultRouteRequest,
+  CorridorFrequencyService corridorFrequencyService
 ) {
   public static GraphQLRequestContext ofServerContext(OtpServerRequestContext context) {
     return new GraphQLRequestContext(
@@ -35,7 +37,8 @@ public record GraphQLRequestContext(
       context.realtimeVehicleService(),
       context.gtfsSchema(),
       context.graphFinder(),
-      context.defaultRouteRequest()
+      context.defaultRouteRequest(),
+      context.corridorFrequencyService()
     );
   }
 

@@ -13,6 +13,8 @@ import Sidebar from '../components/SearchInput/Sidebar.tsx';
 import ViewArgumentsRaw from '../components/SearchInput/ViewArgumentsRaw.tsx';
 import { TripSchemaProvider } from '../components/SearchInput/TripSchemaProvider.tsx';
 import { getApiUrl } from '../util/getApiUrl.ts';
+import { CorridorFrequencyPanel } from '../components/CorridorFrequency/CorridorFrequencyPanel.tsx';
+import { CorridorFrequencyResult } from '../hooks/useCorridorFrequencyQuery.ts';
 
 export function App() {
   const serverInfo = useServerInfo();
@@ -22,6 +24,7 @@ export function App() {
   const [tripQueryResult, loading, callback] = useTripQuery(tripQueryVariables);
   const [selectedTripPatternIndexes, setSelectedTripPatternIndexes] = useState<number[]>([0]);
   const [expandedArguments, setExpandedArguments] = useState<Record<string, boolean>>({});
+  const [corridorFrequencyData, setCorridorFrequencyData] = useState<CorridorFrequencyResult | null>(null);
   const timeZone = serverInfo?.internalTransitModelTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   useEffect(() => {
@@ -70,6 +73,7 @@ export function App() {
                 setTripQueryVariables={setTripQueryVariables}
                 setExpandedArguments={setExpandedArguments}
               ></ViewArgumentsRaw>
+              <CorridorFrequencyPanel onDataLoaded={setCorridorFrequencyData} />
             </Sidebar>
           </div>
           <div className="box map-section">
@@ -79,6 +83,7 @@ export function App() {
               setTripQueryVariables={setTripQueryVariables}
               selectedTripPatternIndexes={selectedTripPatternIndexes}
               loading={loading}
+              corridorFrequencyData={corridorFrequencyData}
             />
           </div>
         </div>

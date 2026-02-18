@@ -18,6 +18,7 @@ import org.opentripplanner.ext.interactivelauncher.api.LauncherRequestDecorator;
 import org.opentripplanner.ext.ridehailing.RideHailingService;
 import org.opentripplanner.ext.sorlandsbanen.SorlandsbanenNorwayService;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationService;
+import org.opentripplanner.ext.transitcorridorfrequency.service.CorridorFrequencyService;
 import org.opentripplanner.raptor.configure.RaptorConfig;
 import org.opentripplanner.routing.algorithm.filterchain.ext.EmissionDecorator;
 import org.opentripplanner.routing.algorithm.filterchain.framework.spi.ItineraryDecorator;
@@ -74,7 +75,8 @@ public class ConstructApplicationModule {
     @Nullable SorlandsbanenNorwayService sorlandsbanenService,
     LauncherRequestDecorator launcherRequestDecorator,
     @Nullable LuceneIndex luceneIndex,
-    FareService fareService
+    FareService fareService,
+    @Nullable CorridorFrequencyService corridorFrequencyService
   ) {
     var defaultRequest = launcherRequestDecorator.intercept(routerConfig.routingRequestDefaults());
 
@@ -121,6 +123,7 @@ public class ConstructApplicationModule {
       transmodelSchema,
       sorlandsbanenService,
       stopConsolidationService,
+      corridorFrequencyService,
       traverseVisitor,
       transmodelAPIParameters
     );

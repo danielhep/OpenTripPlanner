@@ -262,6 +262,19 @@ public class GraphQLDataFetchers {
     public DataFetcher<Double> lon();
   }
 
+  /**
+   * Represents an aggregated segment of transit service between two adjacent stops.
+   * A corridor segment aggregates all trips (across different routes) that connect
+   * the same pair of consecutive stops.
+   */
+  public interface GraphQLCorridorSegment {
+    public DataFetcher<Object> fromStop();
+    public DataFetcher<Integer> numberOfTrips();
+    public DataFetcher<Iterable<Route>> routes();
+    public DataFetcher<Iterable<Coordinate>> shape();
+    public DataFetcher<Object> toStop();
+  }
+
   /** A currency */
   public interface GraphQLCurrency {
     public DataFetcher<String> code();
@@ -667,6 +680,7 @@ public class GraphQLDataFetchers {
     public DataFetcher<Iterable<VehicleParking>> carParks();
     public DataFetcher<Object> cluster();
     public DataFetcher<Iterable<Object>> clusters();
+    public DataFetcher<Iterable<Object>> corridorFrequency();
     public DataFetcher<PatternAtStop> departureRow();
     public DataFetcher<Iterable<String>> feeds();
     public DataFetcher<Trip> fuzzyTrip();
@@ -988,8 +1002,8 @@ public class GraphQLDataFetchers {
     public DataFetcher<Iterable<TransitAlert>> alerts();
     public DataFetcher<TripTimeOnDate> arrivalStoptime();
     public DataFetcher<GraphQLBikesAllowed> bikesAllowed();
-    public DataFetcher<GraphQLCarsAllowed> carsAllowed();
     public DataFetcher<String> blockId();
+    public DataFetcher<GraphQLCarsAllowed> carsAllowed();
     public DataFetcher<TripTimeOnDate> departureStoptime();
     public DataFetcher<String> directionId();
     public DataFetcher<Iterable<Iterable<Double>>> geometry();

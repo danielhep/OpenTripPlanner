@@ -13,14 +13,17 @@ import graphql.relay.SimpleListConnection;
 import graphql.schema.DataFetcher;
 import graphql.schema.DataFetchingEnvironment;
 import graphql.schema.DataFetchingEnvironmentImpl;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.locationtech.jts.geom.Coordinate;
@@ -39,6 +42,7 @@ import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.ext.fares.model.FareRuleSet;
 import org.opentripplanner.ext.fares.service.gtfs.GtfsFaresService;
 import org.opentripplanner.ext.fares.service.gtfs.v1.DefaultFareService;
+import org.opentripplanner.ext.transitcorridorfrequency.service.CorridorFrequencyService;
 import org.opentripplanner.framework.graphql.CountedConnection;
 import org.opentripplanner.framework.graphql.SimpleCountedListConnection;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueStore;
@@ -262,6 +266,54 @@ public class QueryTypeImpl implements GraphQLDataFetchers.GraphQLQueryType {
   @Deprecated
   public DataFetcher<Iterable<Object>> clusters() {
     return environment -> Collections.EMPTY_LIST;
+  }
+
+  @Override
+  public DataFetcher<Iterable<Object>> corridorFrequency() {
+    return environment -> {
+      CorridorFrequencyService service = environment
+        .<GraphQLRequestContext>getContext()
+        .corridorFrequencyService();
+      if (service == null) {
+        return Collections.emptyList();
+      }
+
+      var args = new GraphQLTypes.GraphQLQueryTypeCorridorFrequencyArgs(environment.getArguments());
+
+      LocalDate date = null;
+      if (args.getGraphQLDate() != null) {
+        date = LocalDate.parse(args.getGraphQLDate());
+      }
+
+      Set<FeedScopedId> routeIds = null;
+      if (args.getGraphQLRoutes() != null) {
+        routeIds = args
+          .getGraphQLRoutes()
+          .stream()
+          .map(FeedScopedId::parse)
+          .collect(Collectors.toSet());
+      }
+
+      Set<String> agencyIds = args.getGraphQLAgencies() != null
+        ? new HashSet<>(args.getGraphQLAgencies())
+        : null;
+      Set<String> feedIds = args.getGraphQLFeeds() != null
+        ? new HashSet<>(args.getGraphQLFeeds())
+        : null;
+
+      return service
+        .getCorridorSegments(
+          date,
+          args.getGraphQLFromTime(),
+          args.getGraphQLToTime(),
+          routeIds,
+          agencyIds,
+          feedIds
+        )
+        .stream()
+        .map(result -> (Object) result)
+        .collect(Collectors.toList());
+    };
   }
 
   @Override

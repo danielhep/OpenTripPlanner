@@ -26,6 +26,8 @@ import org.opentripplanner.ext.sorlandsbanen.SorlandsbanenNorwayService;
 import org.opentripplanner.ext.sorlandsbanen.configure.SorlandsbanenNorwayModule;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
 import org.opentripplanner.ext.stopconsolidation.configure.StopConsolidationServiceModule;
+import org.opentripplanner.ext.transitcorridorfrequency.configure.CorridorFrequencyModule;
+import org.opentripplanner.ext.transitcorridorfrequency.service.CorridorFrequencyService;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueSummary;
 import org.opentripplanner.raptor.configure.RaptorConfig;
 import org.opentripplanner.routing.algorithm.raptoradapter.transit.TripSchedule;
@@ -78,6 +80,7 @@ import org.opentripplanner.visualizer.GraphVisualizer;
     CarpoolingModule.class,
     ConfigModule.class,
     ConstructApplicationModule.class,
+    CorridorFrequencyModule.class,
     DataOverlayParameterBindingsModule.class,
     EmissionServiceModule.class,
     EmpiricalDelayServiceModule.class,
@@ -165,6 +168,9 @@ public interface ConstructApplicationFactory {
 
   @Nullable
   LuceneIndex luceneIndex();
+
+  @Nullable
+  CorridorFrequencyService corridorFrequencyService();
 
   FareServiceFactory fareServiceFactory();
 

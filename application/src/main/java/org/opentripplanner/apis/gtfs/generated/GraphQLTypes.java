@@ -468,12 +468,6 @@ public class GraphQLTypes {
     NO_INFORMATION,
   }
 
-  public enum GraphQLCarsAllowed {
-    ALLOWED,
-    NOT_ALLOWED,
-    NO_INFORMATION,
-  }
-
   public static class GraphQLBoardPreferencesInput {
 
     private java.time.Duration slack;
@@ -726,6 +720,12 @@ public class GraphQLTypes {
     public void setGraphQLRentalDuration(java.time.Duration rentalDuration) {
       this.rentalDuration = rentalDuration;
     }
+  }
+
+  public enum GraphQLCarsAllowed {
+    ALLOWED,
+    NOT_ALLOWED,
+    NO_INFORMATION,
   }
 
   public static class GraphQLCyclingOptimizationInput {
@@ -2900,6 +2900,75 @@ public class GraphQLTypes {
 
     public void setGraphQLId(String id) {
       this.id = id;
+    }
+  }
+
+  public static class GraphQLQueryTypeCorridorFrequencyArgs {
+
+    private List<String> agencies;
+    private String date;
+    private List<String> feeds;
+    private Integer fromTime;
+    private List<String> routes;
+    private Integer toTime;
+
+    public GraphQLQueryTypeCorridorFrequencyArgs(Map<String, Object> args) {
+      if (args != null) {
+        this.agencies = (List<String>) args.get("agencies");
+        this.date = (String) args.get("date");
+        this.feeds = (List<String>) args.get("feeds");
+        this.fromTime = (Integer) args.get("fromTime");
+        this.routes = (List<String>) args.get("routes");
+        this.toTime = (Integer) args.get("toTime");
+      }
+    }
+
+    public List<String> getGraphQLAgencies() {
+      return this.agencies;
+    }
+
+    public String getGraphQLDate() {
+      return this.date;
+    }
+
+    public List<String> getGraphQLFeeds() {
+      return this.feeds;
+    }
+
+    public Integer getGraphQLFromTime() {
+      return this.fromTime;
+    }
+
+    public List<String> getGraphQLRoutes() {
+      return this.routes;
+    }
+
+    public Integer getGraphQLToTime() {
+      return this.toTime;
+    }
+
+    public void setGraphQLAgencies(List<String> agencies) {
+      this.agencies = agencies;
+    }
+
+    public void setGraphQLDate(String date) {
+      this.date = date;
+    }
+
+    public void setGraphQLFeeds(List<String> feeds) {
+      this.feeds = feeds;
+    }
+
+    public void setGraphQLFromTime(Integer fromTime) {
+      this.fromTime = fromTime;
+    }
+
+    public void setGraphQLRoutes(List<String> routes) {
+      this.routes = routes;
+    }
+
+    public void setGraphQLToTime(Integer toTime) {
+      this.toTime = toTime;
     }
   }
 

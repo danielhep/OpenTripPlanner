@@ -158,6 +158,11 @@ public enum OTPFeature {
     "Include train Sørlandsbanen in results when searching in south of Norway. Only relevant in Norway."
   ),
   TransferAnalyzer(false, true, "Analyze transfers during graph build."),
+  TransitCorridorFrequencyApi(
+    false,
+    true,
+    "Enable the Transit Corridor Frequency API for querying aggregated trip counts between adjacent stop pairs."
+  ),
   TriasApi(false, true, "TRIAS API.");
 
   private static final Object TEST_LOCK = new Object();

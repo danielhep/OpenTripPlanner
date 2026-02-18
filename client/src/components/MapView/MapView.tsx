@@ -19,6 +19,9 @@ import { GeometryPropertyPopup } from './GeometryPropertyPopup.tsx';
 import RightMenu from './RightMenu.tsx';
 import { findSelectedDebugLayers } from '../../util/map.ts';
 import { FeatureSelectPopup } from './FeatureSelectPopup.tsx';
+import { CorridorFrequencyLines } from '../CorridorFrequency/CorridorFrequencyLines.tsx';
+import { CorridorFrequencyLegend } from '../CorridorFrequency/CorridorFrequencyLegend.tsx';
+import { CorridorFrequencyResult } from '../../hooks/useCorridorFrequencyQuery.ts';
 
 const styleUrl = import.meta.env.VITE_DEBUG_STYLE_URL;
 
@@ -31,12 +34,14 @@ export function MapView({
   tripQueryResult,
   selectedTripPatternIndexes,
   loading,
+  corridorFrequencyData,
 }: {
   tripQueryVariables: TripQueryVariables;
   setTripQueryVariables: (variables: TripQueryVariables) => void;
   tripQueryResult: TripQuery | null;
   selectedTripPatternIndexes: number[];
   loading: boolean;
+  corridorFrequencyData: CorridorFrequencyResult | null;
 }) {
   const onMapDoubleClick = useMapDoubleClick({ tripQueryVariables, setTripQueryVariables });
   const [showContextPopup, setShowContextPopup] = useState<LngLat | null>(null);
@@ -125,6 +130,7 @@ export function MapView({
         />
 
         <RightMenu position="top-right" setInteractiveLayerIds={setInteractiveLayerIds} mapRef={mapRef?.current} />
+        <CorridorFrequencyLines data={corridorFrequencyData} />
         {tripQueryResult?.trip.tripPatterns.length &&
           selectedTripPatternIndexes.map((index) => {
             const tripPattern = tripQueryResult.trip.tripPatterns[index];
@@ -154,6 +160,7 @@ export function MapView({
             onClose={() => setShowFeatureSelectPopup(null)}
           />
         )}
+        <CorridorFrequencyLegend data={corridorFrequencyData} />
       </Map>
     </div>
   );

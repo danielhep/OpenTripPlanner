@@ -428,6 +428,24 @@ type Coordinates {
   lon: Float
 }
 
+"""
+Represents an aggregated segment of transit service between two adjacent stops.
+A corridor segment aggregates all trips (across different routes) that connect
+the same pair of consecutive stops.
+"""
+type CorridorSegment {
+  "The stop where the corridor segment originates"
+  fromStop: Stop!
+  "Number of trips connecting these stops within the query parameters"
+  numberOfTrips: Int!
+  "The routes that have trips connecting these stops"
+  routes: [Route!]!
+  "Geometry of the corridor segment (from the first trip's shape)"
+  shape: [Coordinates!]
+  "The stop where the corridor segment terminates"
+  toStop: Stop!
+}
+
 "A currency"
 type Currency {
   "ISO-4217 currency code, for example `USD` or `EUR`."
@@ -1373,6 +1391,24 @@ type QueryType {
   cluster(id: String!): Cluster @deprecated(reason : "Not implemented") @timingData
   "Get all clusters"
   clusters: [Cluster] @deprecated(reason : "Not implemented") @timingData
+  """
+  Get transit corridor frequency data - aggregated trip counts between adjacent stop pairs.
+  This is a sandbox feature that must be enabled in otp-config.json.
+  """
+  corridorFrequency(
+    "Filter by agency IDs"
+    agencies: [String!],
+    "Service date for the query. Format: YYYY-MM-DD"
+    date: String!,
+    "Filter by feed IDs"
+    feeds: [String!],
+    "Filter by departure time (seconds since midnight). If not set, all day is returned."
+    fromTime: Int,
+    "Filter by route IDs (format: FeedId:RouteId)"
+    routes: [String!],
+    "Filter by departure time end (seconds since midnight). If not set, all day is returned."
+    toTime: Int
+  ): [CorridorSegment!] @timingData
   "Get a single departure row based on its ID (ID format is `FeedId:StopId:PatternId`)"
   departureRow(id: String!): DepartureRow @timingData
   "Get all available feeds"

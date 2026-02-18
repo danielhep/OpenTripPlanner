@@ -19,6 +19,7 @@ import org.opentripplanner.ext.ojp.parameters.TriasApiParameters;
 import org.opentripplanner.ext.ridehailing.RideHailingService;
 import org.opentripplanner.ext.sorlandsbanen.SorlandsbanenNorwayService;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationService;
+import org.opentripplanner.ext.transitcorridorfrequency.service.CorridorFrequencyService;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.raptor.api.request.RaptorTuningParameters;
 import org.opentripplanner.raptor.configure.RaptorConfig;
@@ -189,6 +190,9 @@ public interface OtpServerRequestContext {
 
   @Nullable
   StopConsolidationService stopConsolidationService();
+
+  @Nullable
+  CorridorFrequencyService corridorFrequencyService();
 
   @Nullable
   SorlandsbanenNorwayService sorlandsbanenService();

@@ -737,3 +737,202 @@ input.comma-separated-input[type='number'] {
     max-width: 1140px; /* Bootstrap xl size for lg screens and up */
   }
 }
+
+/* Corridor Frequency Panel Styles */
+.corridor-frequency-panel {
+  padding: 10px;
+}
+
+.corridor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.corridor-form-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.corridor-time-row {
+  display: flex;
+  gap: 15px;
+}
+
+.corridor-time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.corridor-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #333;
+  min-width: 60px;
+}
+
+.corridor-time-field .corridor-label {
+  min-width: auto;
+}
+
+.corridor-input {
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+
+.corridor-input-time {
+  width: 90px;
+}
+
+.corridor-input-wide {
+  flex: 1;
+  min-width: 0;
+}
+
+.corridor-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
+}
+
+.corridor-btn {
+  font-size: 12px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.corridor-btn-primary {
+  background-color: #007bff;
+  color: white;
+}
+
+.corridor-btn-primary:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.corridor-btn-primary:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.corridor-btn-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.corridor-btn-secondary:hover {
+  background-color: #545b62;
+}
+
+.corridor-error {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  color: #721c24;
+  font-size: 12px;
+}
+
+.corridor-error-details {
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Corridor Frequency Legend Styles */
+.corridor-legend {
+  position: absolute;
+  bottom: 40px;
+  right: 10px;
+  background: white;
+  padding: 10px;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  font-size: 12px;
+}
+
+.corridor-legend-title {
+  font-weight: bold;
+  margin-bottom: 2px;
+  color: #333;
+}
+
+.corridor-legend-subtitle {
+  color: #666;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.corridor-legend-gradient-container {
+  width: 150px;
+}
+
+.corridor-legend-gradient {
+  height: 15px;
+  border-radius: 2px;
+  border: 1px solid #ddd;
+}
+
+.corridor-legend-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+
+.corridor-legend-label {
+  font-size: 11px;
+  color: #666;
+}
+
+.corridor-legend-unit {
+  text-align: center;
+  font-size: 10px;
+  color: #888;
+  margin-top: 2px;
+}
+
+/* Corridor Popup Styles */
+.corridor-popup .maplibregl-popup-content {
+  padding: 10px;
+  max-width: 300px;
+}
+
+.corridor-popup-content {
+  font-size: 12px;
+}
+
+.corridor-popup-title {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  font-weight: bold;
+  color: #333;
+}
+
+.corridor-popup-detail {
+  margin-bottom: 6px;
+}
+
+.corridor-popup-routes {
+  margin-top: 6px;
+}
+
+.corridor-routes-list {
+  margin: 4px 0 0 0;
+  padding-left: 18px;
+  list-style-type: disc;
+}
+
+.corridor-routes-list li {
+  margin: 2px 0;
+  font-size: 11px;
+  color: #555;
+}

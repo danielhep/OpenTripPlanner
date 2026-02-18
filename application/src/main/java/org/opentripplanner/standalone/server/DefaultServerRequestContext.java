@@ -19,6 +19,7 @@ import org.opentripplanner.ext.ojp.parameters.TriasApiParameters;
 import org.opentripplanner.ext.ridehailing.RideHailingService;
 import org.opentripplanner.ext.sorlandsbanen.SorlandsbanenNorwayService;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationService;
+import org.opentripplanner.ext.transitcorridorfrequency.service.CorridorFrequencyService;
 import org.opentripplanner.raptor.api.request.RaptorTuningParameters;
 import org.opentripplanner.raptor.configure.RaptorConfig;
 import org.opentripplanner.routing.algorithm.filterchain.framework.spi.ItineraryDecorator;
@@ -104,6 +105,9 @@ public class DefaultServerRequestContext implements OtpServerRequestContext {
   private final StopConsolidationService stopConsolidationService;
 
   @Nullable
+  private final CorridorFrequencyService corridorFrequencyService;
+
+  @Nullable
   private final TraverseVisitor traverseVisitor;
 
   private final TriasApiParameters triasApiParameters;
@@ -159,6 +163,7 @@ public class DefaultServerRequestContext implements OtpServerRequestContext {
     @Nullable @TransmodelSchema GraphQLSchema transmodelSchema,
     @Nullable SorlandsbanenNorwayService sorlandsbanenService,
     @Nullable StopConsolidationService stopConsolidationService,
+    @Nullable CorridorFrequencyService corridorFrequencyService,
     @Nullable TraverseVisitor traverseVisitor,
     TransmodelAPIParameters transmodelAPIParameters
   ) {
@@ -197,6 +202,7 @@ public class DefaultServerRequestContext implements OtpServerRequestContext {
     this.gtfsSchema = gtfsSchema;
     this.sorlandsbanenService = sorlandsbanenService;
     this.stopConsolidationService = stopConsolidationService;
+    this.corridorFrequencyService = corridorFrequencyService;
     this.traverseVisitor = traverseVisitor;
     this.transmodelAPIParameters = transmodelAPIParameters;
   }
@@ -286,6 +292,11 @@ public class DefaultServerRequestContext implements OtpServerRequestContext {
   @Override
   public StopConsolidationService stopConsolidationService() {
     return stopConsolidationService;
+  }
+
+  @Override
+  public CorridorFrequencyService corridorFrequencyService() {
+    return corridorFrequencyService;
   }
 
   @Override

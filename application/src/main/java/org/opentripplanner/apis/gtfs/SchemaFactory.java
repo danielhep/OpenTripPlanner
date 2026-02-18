@@ -21,6 +21,7 @@ import org.opentripplanner.apis.gtfs.datafetchers.CallStopLocationTypeResolver;
 import org.opentripplanner.apis.gtfs.datafetchers.CarParkImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.ContactInfoImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.CoordinatesImpl;
+import org.opentripplanner.apis.gtfs.datafetchers.CorridorSegmentImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.CurrencyImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.DefaultFareProductImpl;
 import org.opentripplanner.apis.gtfs.datafetchers.DepartureRowImpl;
@@ -156,6 +157,7 @@ public class SchemaFactory {
         .type(typeWiring.build(BikeRentalStationImpl.class))
         .type(typeWiring.build(CarParkImpl.class))
         .type(typeWiring.build(CoordinatesImpl.class))
+        .type(typeWiring.build(CorridorSegmentImpl.class))
         .type(typeWiring.build(debugOutputImpl.class))
         .type(typeWiring.build(DepartureRowImpl.class))
         .type(typeWiring.build(elevationProfileComponentImpl.class))

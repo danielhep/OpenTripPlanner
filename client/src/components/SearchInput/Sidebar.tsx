@@ -2,6 +2,7 @@ import React, { useState, ReactNode } from 'react';
 import tripIcon from '../../static/img/route.svg';
 import filterIcon from '../../static/img/filter.svg';
 import jsonIcon from '../../static/img/json.svg';
+import dataVisualizationIcon from '../../static/img/data-visualization.svg';
 
 interface SidebarProps {
   children: ReactNode | ReactNode[];
@@ -19,6 +20,8 @@ const Sidebar: React.FC<SidebarProps> = ({ children }) => {
         return <img src={filterIcon} alt="Arguments" title="Arguments" />;
       case 2:
         return <img width="25" height="25" src={jsonIcon} alt="Arguments raw" title="Arguments raw" />;
+      case 3:
+        return <img src={dataVisualizationIcon} alt="Corridor Frequency" title="Corridor Frequency" />;
       default:
         return null;
     }
