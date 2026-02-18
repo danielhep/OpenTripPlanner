@@ -1,5 +1,6 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { CorridorFrequencyVariables, useCorridorFrequencyQuery } from '../../hooks/useCorridorFrequencyQuery';
+import { normalizeThresholds } from './corridorFrequencyStyle';
 
 function getTodayDate(): string {
   const today = new Date();
@@ -15,17 +16,48 @@ function timeToSeconds(timeStr: string): number | undefined {
 
 interface CorridorFrequencyPanelProps {
   onDataLoaded: (data: ReturnType<typeof useCorridorFrequencyQuery>['data']) => void;
+  thresholds: number[];
+  onThresholdsChange: (thresholds: number[]) => void;
 }
 
-export function CorridorFrequencyPanel({ onDataLoaded }: CorridorFrequencyPanelProps) {
+function parseThresholdsInput(value: string): { thresholds: number[]; error: string | null } {
+  if (value.trim() === '') {
+    return { thresholds: [], error: null };
+  }
+
+  const values = value
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .map((v) => Number(v));
+
+  if (values.length === 0 || values.some((v) => !Number.isFinite(v) || !Number.isInteger(v) || v < 0)) {
+    return {
+      thresholds: [],
+      error: 'Use comma-separated non-negative integers, e.g. 4,6',
+    };
+  }
+
+  return { thresholds: normalizeThresholds(values), error: null };
+}
+
+export function CorridorFrequencyPanel({ onDataLoaded, thresholds, onThresholdsChange }: CorridorFrequencyPanelProps) {
   const [date, setDate] = useState(getTodayDate());
   const [fromTime, setFromTime] = useState('');
   const [toTime, setToTime] = useState('');
   const [agencies, setAgencies] = useState('');
   const [feeds, setFeeds] = useState('');
   const [routes, setRoutes] = useState('');
+  const [thresholdsInput, setThresholdsInput] = useState(thresholds.join(','));
 
   const { loading, error, fetch, clear } = useCorridorFrequencyQuery();
+  const parsedThresholds = useMemo(() => parseThresholdsInput(thresholdsInput), [thresholdsInput]);
+
+  useEffect(() => {
+    if (!parsedThresholds.error && parsedThresholds.thresholds.length > 0) {
+      onThresholdsChange(parsedThresholds.thresholds);
+    }
+  }, [onThresholdsChange, parsedThresholds]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -101,6 +133,20 @@ export function CorridorFrequencyPanel({ onDataLoaded }: CorridorFrequencyPanelP
             />
           </div>
         </div>
+
+        <div className="corridor-form-row corridor-thresholds-row">
+          <label className="corridor-label">Color steps</label>
+          <input
+            type="text"
+            value={thresholdsInput}
+            onChange={(e) => setThresholdsInput(e.target.value)}
+            placeholder="4,6"
+            className="corridor-input corridor-input-wide"
+            aria-invalid={parsedThresholds.error ? 'true' : 'false'}
+          />
+        </div>
+        <div className="corridor-help-text">Trips per selected time window. Example: 4,6</div>
+        {parsedThresholds.error && <div className="corridor-error-inline">{parsedThresholds.error}</div>}
 
         <div className="corridor-form-row">
           <label className="corridor-label">Agencies</label>

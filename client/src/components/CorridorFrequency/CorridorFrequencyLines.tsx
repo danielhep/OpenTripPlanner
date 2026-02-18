@@ -1,10 +1,18 @@
-import { Source, Layer, Popup } from 'react-map-gl/maplibre';
-import { useMemo, useState } from 'react';
+import { Source, Layer, Popup, useMap } from 'react-map-gl/maplibre';
+import { useEffect, useMemo, useState } from 'react';
 import type { LngLat } from 'react-map-gl/maplibre';
+import type { MapLayerMouseEvent } from 'maplibre-gl';
 import { CorridorFrequencyResult, CorridorRoute } from '../../hooks/useCorridorFrequencyQuery';
+import {
+  getFrequencyBinColor,
+  getFrequencyBinIndex,
+  getFrequencyBinLabel,
+  normalizeThresholds,
+} from './corridorFrequencyStyle';
 
 interface CorridorFrequencyLinesProps {
   data: CorridorFrequencyResult | null;
+  thresholds: number[];
 }
 
 interface CorridorFeature {
@@ -14,16 +22,38 @@ interface CorridorFeature {
   fromStopId: string;
   toStopId: string;
   numberOfTrips: number;
+  frequencyBinLabel: string;
   routes: CorridorRoute[];
   coordinates: [number, number][];
   color: string;
 }
 
-function getFrequencyColor(normalizedValue: number): string {
-  const r = Math.round(231 + (52 - 231) * normalizedValue);
-  const g = Math.round(76 + (152 - 76) * (1 - normalizedValue));
-  const b = Math.round(60 + (219 - 60) * (1 - normalizedValue));
-  return `rgb(${r}, ${g}, ${b})`;
+interface CorridorPopupInfo {
+  coordinates: LngLat;
+  fromStopName: string;
+  toStopName: string;
+  fromStopId: string;
+  toStopId: string;
+  numberOfTrips: number;
+  frequencyBinLabel: string;
+  routes: CorridorRoute[];
+}
+
+function parseRoutes(value: unknown): CorridorRoute[] {
+  if (Array.isArray(value)) {
+    return value as CorridorRoute[];
+  }
+
+  if (typeof value !== 'string') {
+    return [];
+  }
+
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? (parsed as CorridorRoute[]) : [];
+  } catch {
+    return [];
+  }
 }
 
 function generateGeoJSON(segments: CorridorFeature[]) {
@@ -38,6 +68,7 @@ function generateGeoJSON(segments: CorridorFeature[]) {
         fromStopId: segment.fromStopId,
         toStopId: segment.toStopId,
         numberOfTrips: segment.numberOfTrips,
+        frequencyBinLabel: segment.frequencyBinLabel,
         routes: JSON.stringify(segment.routes),
         color: segment.color,
       },
@@ -49,25 +80,22 @@ function generateGeoJSON(segments: CorridorFeature[]) {
   };
 }
 
-export function CorridorFrequencyLines({ data }: CorridorFrequencyLinesProps) {
-  const [popupInfo, setPopupInfo] = useState<{
-    coordinates: LngLat;
-    properties: Record<string, unknown>;
-  } | null>(null);
+export function CorridorFrequencyLines({ data, thresholds }: CorridorFrequencyLinesProps) {
+  const [popupInfo, setPopupInfo] = useState<CorridorPopupInfo | null>(null);
+  const { current: mapRef } = useMap();
 
   const { segments, geojson } = useMemo(() => {
     if (!data?.corridorFrequency) {
       return { segments: [], geojson: null };
     }
 
+    const normalizedThresholds = normalizeThresholds(thresholds);
+    const binCount = normalizedThresholds.length + 1;
     const corridorSegments: CorridorFeature[] = [];
-    let min = Infinity;
-    let max = 0;
 
     data.corridorFrequency.forEach((segment, index) => {
       const tripCount = segment.numberOfTrips;
-      if (tripCount < min) min = tripCount;
-      if (tripCount > max) max = tripCount;
+      const binIndex = getFrequencyBinIndex(tripCount, normalizedThresholds);
 
       const coordinates: [number, number][] = segment.shape?.map((coord) => [coord.lon, coord.lat]) || [];
 
@@ -79,17 +107,12 @@ export function CorridorFrequencyLines({ data }: CorridorFrequencyLinesProps) {
           fromStopId: segment.fromStop.gtfsId,
           toStopId: segment.toStop.gtfsId,
           numberOfTrips: tripCount,
+          frequencyBinLabel: getFrequencyBinLabel(binIndex, normalizedThresholds),
           routes: segment.routes,
           coordinates,
-          color: '#ccc',
+          color: getFrequencyBinColor(binIndex, binCount),
         });
       }
-    });
-
-    const range = max - min || 1;
-    corridorSegments.forEach((seg) => {
-      const normalized = (seg.numberOfTrips - min) / range;
-      seg.color = getFrequencyColor(normalized);
     });
 
     const gjson = generateGeoJSON(corridorSegments);
@@ -98,7 +121,79 @@ export function CorridorFrequencyLines({ data }: CorridorFrequencyLinesProps) {
       segments: corridorSegments,
       geojson: gjson,
     };
-  }, [data]);
+  }, [data, thresholds]);
+
+  useEffect(() => {
+    const map = mapRef?.getMap();
+    const interactiveLayerId = 'corridor-interactive-layer';
+
+    if (!map || !geojson || segments.length === 0) {
+      return;
+    }
+
+    const onClick = (event: MapLayerMouseEvent) => {
+      event.originalEvent.stopPropagation();
+      const feature = event.features?.[0];
+      const properties = feature?.properties as Record<string, unknown> | undefined;
+      if (!properties) {
+        return;
+      }
+
+      setPopupInfo({
+        coordinates: event.lngLat,
+        fromStopName: String(properties.fromStopName || ''),
+        toStopName: String(properties.toStopName || ''),
+        fromStopId: String(properties.fromStopId || ''),
+        toStopId: String(properties.toStopId || ''),
+        numberOfTrips: Number(properties.numberOfTrips || 0),
+        frequencyBinLabel: String(properties.frequencyBinLabel || ''),
+        routes: parseRoutes(properties.routes),
+      });
+    };
+
+    const onMouseEnter = () => {
+      map.getCanvas().style.cursor = 'pointer';
+    };
+
+    const onMouseLeave = () => {
+      map.getCanvas().style.cursor = '';
+    };
+
+    let listenersBound = false;
+
+    const bindEvents = () => {
+      if (listenersBound || !map.getLayer(interactiveLayerId)) {
+        return;
+      }
+      map.on('click', interactiveLayerId, onClick);
+      map.on('mouseenter', interactiveLayerId, onMouseEnter);
+      map.on('mouseleave', interactiveLayerId, onMouseLeave);
+      listenersBound = true;
+    };
+
+    const unbindEvents = () => {
+      if (!listenersBound) {
+        return;
+      }
+      map.off('click', interactiveLayerId, onClick);
+      map.off('mouseenter', interactiveLayerId, onMouseEnter);
+      map.off('mouseleave', interactiveLayerId, onMouseLeave);
+      listenersBound = false;
+    };
+
+    const rebindEvents = () => {
+      unbindEvents();
+      bindEvents();
+    };
+
+    bindEvents();
+    map.on('styledata', rebindEvents);
+
+    return () => {
+      unbindEvents();
+      map.off('styledata', rebindEvents);
+    };
+  }, [mapRef, geojson, segments.length]);
 
   if (!geojson || segments.length === 0) {
     return null;
@@ -160,15 +255,25 @@ export function CorridorFrequencyLines({ data }: CorridorFrequencyLinesProps) {
         >
           <div className="corridor-popup-content">
             <h5 className="corridor-popup-title">
-              {popupInfo.properties.fromStopName as string} → {popupInfo.properties.toStopName as string}
+              {popupInfo.fromStopName} → {popupInfo.toStopName}
             </h5>
             <div className="corridor-popup-detail">
-              <strong>Trips:</strong> {popupInfo.properties.numberOfTrips as number}
+              <strong>Start stop:</strong> {popupInfo.fromStopName} ({popupInfo.fromStopId})
+            </div>
+            <div className="corridor-popup-detail">
+              <strong>End stop:</strong> {popupInfo.toStopName} ({popupInfo.toStopId})
+            </div>
+            <div className="corridor-popup-detail">
+              <strong>Trips:</strong> {popupInfo.numberOfTrips}
+            </div>
+            <div className="corridor-popup-detail">
+              <strong>Range:</strong> {popupInfo.frequencyBinLabel}
             </div>
             <div className="corridor-popup-routes">
               <strong>Routes:</strong>
               <ul className="corridor-routes-list">
-                {(JSON.parse(popupInfo.properties.routes as string) as CorridorRoute[]).map((route, i) => (
+                {popupInfo.routes.length === 0 && <li>No routes available</li>}
+                {popupInfo.routes.map((route, i) => (
                   <li key={i}>
                     {route.shortName ? `${route.shortName} - ` : ''}
                     {route.longName || route.gtfsId}

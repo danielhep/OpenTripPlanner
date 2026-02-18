@@ -35,6 +35,7 @@ export function MapView({
   selectedTripPatternIndexes,
   loading,
   corridorFrequencyData,
+  corridorFrequencyThresholds,
 }: {
   tripQueryVariables: TripQueryVariables;
   setTripQueryVariables: (variables: TripQueryVariables) => void;
@@ -42,6 +43,7 @@ export function MapView({
   selectedTripPatternIndexes: number[];
   loading: boolean;
   corridorFrequencyData: CorridorFrequencyResult | null;
+  corridorFrequencyThresholds: number[];
 }) {
   const onMapDoubleClick = useMapDoubleClick({ tripQueryVariables, setTripQueryVariables });
   const [showContextPopup, setShowContextPopup] = useState<LngLat | null>(null);
@@ -57,6 +59,10 @@ export function MapView({
     },
   ) => {
     if (e.features) {
+      if (e.features.some((feature) => feature.layer.id === 'corridor-interactive-layer')) {
+        return;
+      }
+
       // if there are more than one feature, show a selection popup
       if (e.features.length == 1) {
         const feature = e.features[0];
@@ -130,7 +136,7 @@ export function MapView({
         />
 
         <RightMenu position="top-right" setInteractiveLayerIds={setInteractiveLayerIds} mapRef={mapRef?.current} />
-        <CorridorFrequencyLines data={corridorFrequencyData} />
+        <CorridorFrequencyLines data={corridorFrequencyData} thresholds={corridorFrequencyThresholds} />
         {tripQueryResult?.trip.tripPatterns.length &&
           selectedTripPatternIndexes.map((index) => {
             const tripPattern = tripQueryResult.trip.tripPatterns[index];
@@ -160,7 +166,7 @@ export function MapView({
             onClose={() => setShowFeatureSelectPopup(null)}
           />
         )}
-        <CorridorFrequencyLegend data={corridorFrequencyData} />
+        <CorridorFrequencyLegend data={corridorFrequencyData} thresholds={corridorFrequencyThresholds} />
       </Map>
     </div>
   );

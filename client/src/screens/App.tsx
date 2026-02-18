@@ -25,6 +25,7 @@ export function App() {
   const [selectedTripPatternIndexes, setSelectedTripPatternIndexes] = useState<number[]>([0]);
   const [expandedArguments, setExpandedArguments] = useState<Record<string, boolean>>({});
   const [corridorFrequencyData, setCorridorFrequencyData] = useState<CorridorFrequencyResult | null>(null);
+  const [corridorFrequencyThresholds, setCorridorFrequencyThresholds] = useState<number[]>([4, 6]);
   const timeZone = serverInfo?.internalTransitModelTimeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   useEffect(() => {
@@ -73,7 +74,11 @@ export function App() {
                 setTripQueryVariables={setTripQueryVariables}
                 setExpandedArguments={setExpandedArguments}
               ></ViewArgumentsRaw>
-              <CorridorFrequencyPanel onDataLoaded={setCorridorFrequencyData} />
+              <CorridorFrequencyPanel
+                onDataLoaded={setCorridorFrequencyData}
+                thresholds={corridorFrequencyThresholds}
+                onThresholdsChange={setCorridorFrequencyThresholds}
+              />
             </Sidebar>
           </div>
           <div className="box map-section">
@@ -84,6 +89,7 @@ export function App() {
               selectedTripPatternIndexes={selectedTripPatternIndexes}
               loading={loading}
               corridorFrequencyData={corridorFrequencyData}
+              corridorFrequencyThresholds={corridorFrequencyThresholds}
             />
           </div>
         </div>
