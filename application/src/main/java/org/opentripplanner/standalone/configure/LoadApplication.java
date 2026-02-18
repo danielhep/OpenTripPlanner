@@ -5,6 +5,7 @@ import org.opentripplanner.datastore.api.DataSource;
 import org.opentripplanner.ext.emission.EmissionRepository;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
+import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyRepository;
 import org.opentripplanner.graph_builder.GraphBuilderDataSources;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueSummary;
 import org.opentripplanner.routing.fares.FareServiceFactory;
@@ -73,7 +74,8 @@ public class LoadApplication {
       obj.empiricalDelayRepository,
       obj.stopConsolidationRepository,
       obj.streetRepository,
-      obj.fareServiceFactory
+      obj.fareServiceFactory,
+      obj.corridorFrequencyRepository
     );
   }
 
@@ -92,7 +94,8 @@ public class LoadApplication {
       factory.emptyEmpiricalDelayRepository(),
       factory.emptyStopConsolidationRepository(),
       factory.emptyStreetRepository(),
-      factory.emptyFareServiceFactory()
+      factory.emptyFareServiceFactory(),
+      factory.emptyCorridorFrequencyRepository()
     );
   }
 
@@ -120,7 +123,8 @@ public class LoadApplication {
     @Nullable EmpiricalDelayRepository empiricalDelayRepository,
     @Nullable StopConsolidationRepository stopConsolidationRepository,
     StreetRepository streetRepository,
-    FareServiceFactory fareServiceFactory
+    FareServiceFactory fareServiceFactory,
+    @Nullable CorridorFrequencyRepository corridorFrequencyRepository
   ) {
     return new ConstructApplication(
       cli,
@@ -138,7 +142,8 @@ public class LoadApplication {
       parkingRepository,
       stopConsolidationRepository,
       streetRepository,
-      fareServiceFactory
+      fareServiceFactory,
+      corridorFrequencyRepository
     );
   }
 }

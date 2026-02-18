@@ -1,5 +1,6 @@
 package org.opentripplanner.ext.transitcorridorfrequency.model;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -8,7 +9,7 @@ import org.locationtech.jts.geom.LineString;
 import org.opentripplanner.transit.model.network.Route;
 import org.opentripplanner.transit.model.site.StopLocation;
 
-public class CorridorSegment {
+public class CorridorSegment implements Serializable {
 
   private final StopLocation fromStop;
   private final StopLocation toStop;

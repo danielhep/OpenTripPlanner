@@ -2,7 +2,6 @@ package org.opentripplanner.ext.transitcorridorfrequency.configure;
 
 import dagger.Module;
 import dagger.Provides;
-import jakarta.inject.Singleton;
 import javax.annotation.Nullable;
 import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyGraphBuilder;
 import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyRepository;
@@ -16,22 +15,12 @@ import org.opentripplanner.transit.service.TransitService;
 public class CorridorFrequencyModule {
 
   @Provides
-  @Singleton
-  @Nullable
-  public CorridorFrequencyRepository provideCorridorFrequencyRepository() {
-    if (OTPFeature.TransitCorridorFrequencyApi.isOff()) {
-      return null;
-    }
-    return new CorridorFrequencyRepository();
-  }
-
-  @Provides
   @Nullable
   public static CorridorFrequencyService provideCorridorFrequencyService(
     @Nullable CorridorFrequencyRepository repository,
     TransitService transitService
   ) {
-    if (OTPFeature.TransitCorridorFrequencyApi.isOff()) {
+    if (OTPFeature.TransitCorridorFrequencyApi.isOff() || repository == null) {
       return null;
     }
     return new DefaultCorridorFrequencyService(repository, transitService);
@@ -43,7 +32,7 @@ public class CorridorFrequencyModule {
     @Nullable CorridorFrequencyRepository repository,
     TimetableRepository timetableRepository
   ) {
-    if (OTPFeature.TransitCorridorFrequencyApi.isOff()) {
+    if (OTPFeature.TransitCorridorFrequencyApi.isOff() || repository == null) {
       return null;
     }
     return new CorridorFrequencyGraphBuilder(timetableRepository, repository);

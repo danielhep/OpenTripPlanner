@@ -5,6 +5,7 @@ import java.util.Map;
 import org.locationtech.jts.geom.LineString;
 import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.ext.transitcorridorfrequency.model.CorridorSegment;
+import org.opentripplanner.graph_builder.model.GraphBuilderModule;
 import org.opentripplanner.transit.model.network.TripPattern;
 import org.opentripplanner.transit.model.site.StopLocation;
 import org.opentripplanner.transit.model.timetable.TripTimes;
@@ -12,7 +13,7 @@ import org.opentripplanner.transit.service.TimetableRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class CorridorFrequencyGraphBuilder {
+public class CorridorFrequencyGraphBuilder implements GraphBuilderModule {
 
   private static final Logger LOG = LoggerFactory.getLogger(CorridorFrequencyGraphBuilder.class);
 
@@ -27,7 +28,8 @@ public class CorridorFrequencyGraphBuilder {
     this.corridorFrequencyRepository = corridorFrequencyRepository;
   }
 
-  public void build() {
+  @Override
+  public void buildGraph() {
     LOG.info("Building corridor frequency data...");
     corridorFrequencyRepository.clear();
 

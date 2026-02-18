@@ -271,7 +271,8 @@ public class GraphSerializationTest {
       emissionRepository,
       empiricalDelayRepository,
       null,
-      new DefaultFareServiceFactory()
+      new DefaultFareServiceFactory(),
+      null
     );
     serializedObj.save(new FileDataSource(tempFile, FileType.GRAPH));
     SerializedGraphObject deserializedGraph = SerializedGraphObject.load(tempFile);

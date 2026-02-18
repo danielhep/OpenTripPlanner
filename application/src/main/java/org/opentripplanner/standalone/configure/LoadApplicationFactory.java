@@ -14,6 +14,8 @@ import org.opentripplanner.ext.empiricaldelay.configure.EmpiricalDelayRepository
 import org.opentripplanner.ext.fares.configure.FareModule;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
 import org.opentripplanner.ext.stopconsolidation.configure.StopConsolidationRepositoryModule;
+import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyRepository;
+import org.opentripplanner.ext.transitcorridorfrequency.configure.CorridorFrequencyRepositoryModule;
 import org.opentripplanner.graph_builder.GraphBuilderDataSources;
 import org.opentripplanner.routing.fares.FareServiceFactory;
 import org.opentripplanner.routing.graph.Graph;
@@ -56,6 +58,7 @@ import org.opentripplanner.transit.service.TimetableRepository;
     VehicleParkingRepositoryModule.class,
     FareModule.class,
     DeduplicatorServiceModule.class,
+    CorridorFrequencyRepositoryModule.class,
   }
 )
 public interface LoadApplicationFactory {
@@ -102,6 +105,9 @@ public interface LoadApplicationFactory {
 
   @Singleton
   VehicleParkingRepository emptyVehicleParkingRepository();
+
+  @Nullable
+  CorridorFrequencyRepository emptyCorridorFrequencyRepository();
 
   @Component.Builder
   interface Builder {

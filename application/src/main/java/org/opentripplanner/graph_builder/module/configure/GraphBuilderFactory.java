@@ -19,6 +19,9 @@ import org.opentripplanner.ext.flex.AreaStopsToVerticesMapper;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationModule;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
 import org.opentripplanner.ext.transferanalyzer.DirectTransferAnalyzer;
+import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyGraphBuilder;
+import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyRepository;
+import org.opentripplanner.ext.transitcorridorfrequency.configure.CorridorFrequencyModule;
 import org.opentripplanner.graph_builder.GraphBuilder;
 import org.opentripplanner.graph_builder.GraphBuilderDataSources;
 import org.opentripplanner.graph_builder.configure.GraphBuilderModule;
@@ -54,6 +57,7 @@ import org.opentripplanner.transit.service.TimetableRepository;
 @Singleton
 @Component(
   modules = {
+    CorridorFrequencyModule.class,
     DataOverlayParameterBindingsModule.class,
     EdgeNamerModule.class,
     EmissionGraphBuilderModule.class,
@@ -92,6 +96,9 @@ public interface GraphBuilderFactory {
 
   @Nullable
   EmpiricalDelayGraphBuilder empiricalDelayGraphBuilder();
+
+  @Nullable
+  CorridorFrequencyGraphBuilder corridorFrequencyGraphBuilder();
 
   @Nullable
   RouteToCentroidStationIdsValidator routeToCentroidStationIdValidator();
@@ -146,12 +153,17 @@ public interface GraphBuilderFactory {
     @BindsInstance
     Builder timeZoneId(@Nullable ZoneId zoneId);
 
-    GraphBuilderFactory build();
-
     @BindsInstance
     Builder emissionRepository(@Nullable EmissionRepository emissionRepository);
 
     @BindsInstance
     Builder empiricalDelayRepository(@Nullable EmpiricalDelayRepository empiricalDelayRepository);
+
+    @BindsInstance
+    Builder corridorFrequencyRepository(
+      @Nullable CorridorFrequencyRepository corridorFrequencyRepository
+    );
+
+    GraphBuilderFactory build();
   }
 }

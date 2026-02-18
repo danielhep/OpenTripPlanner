@@ -159,7 +159,8 @@ public class OTPMain {
         app.emissionRepository(),
         app.empiricalDelayRepository(),
         app.stopConsolidationRepository(),
-        app.fareServiceFactory()
+        app.fareServiceFactory(),
+        app.corridorFrequencyRepository()
       ).save(app.graphOutputDataSource());
     }
 

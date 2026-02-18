@@ -8,6 +8,7 @@ import org.opentripplanner.ext.carpooling.CarpoolingRepository;
 import org.opentripplanner.ext.emission.EmissionRepository;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
+import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyRepository;
 import org.opentripplanner.framework.application.LogMDCSupport;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.graph_builder.GraphBuilder;
@@ -96,7 +97,8 @@ public class ConstructApplication {
     VehicleParkingRepository vehicleParkingRepository,
     @Nullable StopConsolidationRepository stopConsolidationRepository,
     StreetRepository streetRepository,
-    FareServiceFactory fareServiceFactory
+    FareServiceFactory fareServiceFactory,
+    @Nullable CorridorFrequencyRepository corridorFrequencyRepository
   ) {
     this.cli = cli;
     this.graphBuilderDataSources = graphBuilderDataSources;
@@ -123,6 +125,7 @@ public class ConstructApplication {
       .streetStreetRepository(streetRepository)
       .schema(config.routerConfig().routingRequestDefaults())
       .fareServiceFactory(fareServiceFactory)
+      .corridorFrequencyRepository(corridorFrequencyRepository)
       .build();
   }
 
@@ -162,6 +165,7 @@ public class ConstructApplication {
       factory.emissionRepository(),
       factory.empiricalDelayRepository(),
       factory.stopConsolidationRepository(),
+      factory.corridorFrequencyRepository(),
       cli.doLoadStreetGraph(),
       cli.doSaveStreetGraph()
     );
@@ -397,5 +401,10 @@ public class ConstructApplication {
 
   public FareServiceFactory fareServiceFactory() {
     return factory.fareServiceFactory();
+  }
+
+  @Nullable
+  public CorridorFrequencyRepository corridorFrequencyRepository() {
+    return factory.corridorFrequencyRepository();
   }
 }

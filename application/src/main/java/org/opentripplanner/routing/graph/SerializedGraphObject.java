@@ -20,6 +20,7 @@ import org.opentripplanner.datastore.api.DataSource;
 import org.opentripplanner.ext.emission.EmissionRepository;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
+import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyRepository;
 import org.opentripplanner.framework.application.OtpAppException;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueSummary;
 import org.opentripplanner.model.projectinfo.GraphFileHeader;
@@ -94,6 +95,7 @@ public class SerializedGraphObject implements Serializable {
   public final FareServiceFactory fareServiceFactory;
   public final StreetRepository streetRepository;
   public final VehicleParkingRepository parkingRepository;
+  public final @Nullable CorridorFrequencyRepository corridorFrequencyRepository;
 
   public SerializedGraphObject(
     Graph graph,
@@ -110,7 +112,8 @@ public class SerializedGraphObject implements Serializable {
     EmissionRepository emissionRepository,
     @Nullable EmpiricalDelayRepository empiricalDelayRepository,
     StopConsolidationRepository stopConsolidationRepository,
-    FareServiceFactory fareServiceFactory
+    FareServiceFactory fareServiceFactory,
+    @Nullable CorridorFrequencyRepository corridorFrequencyRepository
   ) {
     this.graph = graph;
     this.edges = graph.getEdges();
@@ -130,6 +133,7 @@ public class SerializedGraphObject implements Serializable {
     this.routingTripPatternCounter = RoutingTripPattern.indexCounter();
     this.stopConsolidationRepository = stopConsolidationRepository;
     this.fareServiceFactory = fareServiceFactory;
+    this.corridorFrequencyRepository = corridorFrequencyRepository;
   }
 
   public static void verifyTheOutputGraphIsWritableIfDataSourceExist(DataSource graphOutput) {

@@ -15,6 +15,7 @@ import org.opentripplanner.core.framework.deduplicator.DeduplicatorService;
 import org.opentripplanner.ext.emission.EmissionRepository;
 import org.opentripplanner.ext.empiricaldelay.EmpiricalDelayRepository;
 import org.opentripplanner.ext.stopconsolidation.StopConsolidationRepository;
+import org.opentripplanner.ext.transitcorridorfrequency.CorridorFrequencyRepository;
 import org.opentripplanner.framework.application.OTPFeature;
 import org.opentripplanner.framework.application.OtpAppException;
 import org.opentripplanner.graph_builder.issue.api.DataImportIssueStore;
@@ -87,6 +88,7 @@ public class GraphBuilder implements Runnable {
     @Nullable EmissionRepository emissionRepository,
     @Nullable EmpiricalDelayRepository empiricalDelayRepository,
     @Nullable StopConsolidationRepository stopConsolidationRepository,
+    @Nullable CorridorFrequencyRepository corridorFrequencyRepository,
     boolean loadStreetGraph,
     boolean saveStreetGraph
   ) {
@@ -111,6 +113,7 @@ public class GraphBuilder implements Runnable {
       .stopConsolidationRepository(stopConsolidationRepository)
       .emissionRepository(emissionRepository)
       .empiricalDelayRepository(empiricalDelayRepository)
+      .corridorFrequencyRepository(corridorFrequencyRepository)
       .fareServiceFactory(fareServiceFactory)
       .dataSources(dataSources)
       .timeZoneId(timetableRepository.getTimeZone());
@@ -184,6 +187,11 @@ public class GraphBuilder implements Runnable {
       graphBuilder.addModuleOptional(
         factory.empiricalDelayGraphBuilder(),
         OTPFeature.EmpiricalDelay
+      );
+
+      graphBuilder.addModuleOptional(
+        factory.corridorFrequencyGraphBuilder(),
+        OTPFeature.TransitCorridorFrequencyApi
       );
     }
 

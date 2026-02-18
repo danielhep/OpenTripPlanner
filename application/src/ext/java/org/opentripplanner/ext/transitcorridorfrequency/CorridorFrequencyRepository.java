@@ -1,5 +1,6 @@
 package org.opentripplanner.ext.transitcorridorfrequency;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -8,7 +9,7 @@ import org.opentripplanner.core.model.id.FeedScopedId;
 import org.opentripplanner.ext.transitcorridorfrequency.model.CorridorSegment;
 import org.opentripplanner.transit.model.site.StopLocation;
 
-public class CorridorFrequencyRepository {
+public class CorridorFrequencyRepository implements Serializable {
 
   private final Map<SegmentKey, CorridorSegment> segments = new HashMap<>();
 
